@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location to Google Maps</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light d-flex align-items-center justify-content-center vh-100">
+
+    <div class="card shadow p-4 text-center border-0 rounded-4" style="max-width: 400px; width: 100%;">
+        <h4 class="fw-bold mb-3 text-dark">My Location Maps</h4>
+        <p class="text-muted small mb-4">Get your coordinates first, then open them directly in Google Maps.</p>
+
+        <div class="bg-body-secondary p-3 rounded-3 mb-4 text-start font-monospace small">
+            <div><strong>Latitude:</strong> <span id="lat">---</span></div>
+            <div class="mt-2"><strong>Longitude:</strong> <span id="lon">---</span></div>
+        </div>
+
+        <button id="location-btn" class="btn btn-primary w-100 fw-bold py-2 rounded-3 mb-2">
+            Get Coordinates
+        </button>
+
+        <a id="maps-btn" href="#" target="_blank" class="btn btn-success w-100 fw-bold py-2 rounded-3 disabled">
+            Open in Google Maps
+        </a>
+
+        <div id="error-msg" class="alert alert-danger mt-3 d-none small p-2"></div>
+    </div>
+
+    <script>
+        document.getElementById('location-btn').addEventListener('click', function () {
+            let latSpan = document.getElementById('lat');
+            let lonSpan = document.getElementById('lon');
+            let errorMsg = document.getElementById('error-msg');
+            let mapsBtn = document.getElementById('maps-btn');
+
+            errorMsg.classList.add('d-none');
+            latSpan.innerText = "Loading...";
+            lonSpan.innerText = "Loading...";
+            mapsBtn.classList.add('disabled'); // Hər dəfə yeni axtarışda xəritə düyməsini müvəqqəti söndürürük
+
+            if (navigator.geolocation) {
+
+                navigator.geolocation.getCurrentPosition(
+
+                    function (position) {
+                        let latitude = position.coords.latitude;
+                        let longitude = position.coords.longitude;
+
+
+                        latSpan.innerText = latitude;
+                        lonSpan.innerText = longitude;
+
+
+                        mapsBtn.href = `https://www.google.com/maps?q=${latitude},${longitude}`;
+
+
+                        mapsBtn.classList.remove('disabled');
+                    },
+
+                    function (error) {
+                        errorMsg.innerText = "İcazə rədd edildi və ya koordinat tapılmadı.";
+                        errorMsg.classList.remove('d-none');
+                        latSpan.innerText = "---";
+                        lonSpan.innerText = "---";
+                    }
+                );
+
+            } else {
+                errorMsg.innerText = "Brauzeriniz Geolocation dəstəkləmir.";
+                errorMsg.classList.remove('d-none');
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
